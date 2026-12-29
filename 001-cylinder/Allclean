@@ -1,0 +1,4 @@
+#!/bin/sh
+# Deletes everything a run made and leaves the original case files.
+cd "$(dirname "$0")" || exit 1
+rm -rf 0 [1-9]* 0.[0-9]* processor[0-9]* constant/polyMesh postProcessing pictures log.* cylinder.foam

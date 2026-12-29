@@ -1,0 +1,13 @@
+# CFD simulation tutorials
+
+Case files for the OpenFOAM videos on the YouTube channel **HKM Vision3Sixty**. Each folder is a complete case that you can run yourself, with a guide and our results to compare with. The folder numbers follow the order of the videos in the playlist.
+
+| Tutorial | What you'll simulate | Video |
+|---|---|---|
+| [001-cylinder](001-cylinder) | The swinging wake behind a cylinder at Reynolds number 100 | [Watch](https://youtu.be/c8A_68LOLtA) |
+
+**To download everything**, click the green **Code** button at the top of this page, then **Download ZIP**.
+
+The files are free to use, change and share under the [MIT License](LICENSE). If they help you, please subscribe to the channel.
+
+OPENFOAM® is a registered trademark of OpenCFD Ltd. This project is not approved or endorsed by OpenCFD Ltd, or by Ansys.
