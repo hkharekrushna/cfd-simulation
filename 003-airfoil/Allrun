@@ -1,0 +1,57 @@
+#!/bin/sh
+# Runs one angle, start to finish: mesh, solver, results. Everything goes to the folder runs/<angle>.
+#   ./Allrun 10                                      the mesh from the video, 10 degrees, on 4 cores
+#   START=600 END=8000 CORES=10 ./Allrun 10          the command in the video: the same on 10 cores
+#   ./Allrun 10 quick                                a coarser mesh, for a fast try
+#   CAP=1 ./Allrun 0                                 also limits the speed to 5, for an angle that crashes at the start
+# START is the number of first-order steps, and END is the last step.
+cd "$(dirname "$0")" || exit 1
+
+a=$1; n=${CORES:-4}; START=${START:-600}; END=${END:-8000}
+case $a in ''|*[!0-9.-]*) echo "Give an angle in degrees, such as: ./Allrun 10"; exit 1 ;; esac
+case $n in ''|*[!0-9]*|0|1) echo "Give 2 or more cores, such as: CORES=4 ./Allrun 10"; exit 1 ;; esac
+case ${2:-} in ''|quick) ;; *) echo "The only option after the angle is quick: ./Allrun 10 quick"; exit 1 ;; esac
+command -v simpleFoam >/dev/null 2>&1 || { echo "OpenFOAM is not active in this terminal. Start it first (see README.md)."; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "Python 3 is needed to write the mesh file (see README.md)."; exit 1; }
+
+d=runs/$a
+[ -e "$d" ] && { echo "$d already exists. Rename or delete that folder first."; exit 1; }
+mkdir -p "$d" && cp -R system constant scripts "$d/" && cp -R 0.orig "$d/0" && cd "$d" || exit 1
+
+# Run one step, keep its output in log.<name>, and stop if it fails
+step() {
+    name=$1; shift
+    echo "$name  (output in $d/log.$name)"
+    "$@" > "log.$name" 2>&1 || { echo "$name failed. The end of $d/log.$name:"; tail -n 20 "log.$name"; exit 1; }
+}
+
+# 1. Turn the wind, then build the mesh
+sh scripts/set_angle.sh "$a"
+python3 scripts/make_blockMeshDict.py $2 || exit 1
+step blockMesh blockMesh
+checkMesh > log.checkMesh 2>&1      # it reports long thin cells: that is normal for this mesh, see README.md
+
+# The speed limit for angles that crash at the start. The final flow stays well below 5.
+[ -z "$CAP" ] || cat > constant/fvOptions <<'EOF'
+FoamFile { version 2.0; format ascii; class dictionary; object fvOptions; }
+limitU { type limitVelocity; active yes; selectionMode all; max 5; }
+EOF
+
+sed -i.bak "s/^numberOfSubdomains.*/numberOfSubdomains $n;/" system/decomposeParDict
+step decomposePar decomposePar
+
+# 2. First-order schemes, only to get the flow going
+cp system/fvSchemes system/fvSchemes.accurate
+cp system/fvSchemes.start system/fvSchemes
+sed -i.bak -e "s/^endTime .*/endTime         $START;/" -e "s/^writeInterval .*/writeInterval   $START;/" system/controlDict
+step simpleFoam.start mpirun -np "$n" simpleFoam -parallel
+
+# 3. Second-order schemes, which give the answer
+cp system/fvSchemes.accurate system/fvSchemes
+sed -i.bak -e "s/^endTime .*/endTime         $END;/" -e "s/^writeInterval .*/writeInterval   1000;/" system/controlDict
+step simpleFoam mpirun -np "$n" simpleFoam -parallel
+
+step reconstructPar reconstructPar -latestTime
+rm -f system/*.bak
+touch airfoil.foam                  # the empty file that ParaView opens
+echo; python3 ../../scripts/summary.py

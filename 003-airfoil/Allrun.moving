@@ -1,0 +1,32 @@
+#!/bin/sh
+# The moving vortices at 25 degrees. It starts from the steady run at 25 degrees, so run that first:
+#   CAP=1 ./Allrun 25
+#   ./Allrun.moving                4 cores
+#   CORES=10 ./Allrun.moving       10 cores
+# Everything goes to runs/25-moving. The run stops at time 7.5: see README.md for the reason.
+cd "$(dirname "$0")" || exit 1
+
+n=${CORES:-4}; s=runs/25; d=runs/25-moving; top=$PWD
+case $n in ''|*[!0-9]*|0|1) echo "Give 2 or more cores, such as: CORES=4 ./Allrun.moving"; exit 1 ;; esac
+command -v pimpleFoam >/dev/null 2>&1 || { echo "OpenFOAM is not active in this terminal. Start it first (see README.md)."; exit 1; }
+[ -e "$s/airfoil.foam" ] || { echo "Run the steady flow at 25 degrees first: CAP=1 ./Allrun 25"; exit 1; }
+[ -e "$d" ] && { echo "$d already exists. Rename or delete that folder first."; exit 1; }
+last=$(ls "$s" | grep -E '^[1-9][0-9]*$' | sort -n | tail -n 1)
+[ -n "$last" ] || { echo "No finished result in $s."; exit 1; }
+
+# The mesh and the steady result become the starting point
+mkdir -p "$d" && cp -R system.moving "$d/system" && cp -R "$s/constant" "$d/" && cp -R "$s/$last" "$d/0" && cp "$s/system/angle" "$d/system/" && cd "$d" || exit 1
+rm -rf 0/uniform 0/phi* 0/yPlus*
+rm -f constant/fvOptions            # the speed limit was only for the steady start
+sed -i.bak "s/^numberOfSubdomains.*/numberOfSubdomains $n;/" system/decomposeParDict && rm -f system/*.bak
+
+step() {
+    name=$1; shift
+    echo "$name  (output in $d/log.$name)"
+    "$@" > "log.$name" 2>&1 || { echo "$name failed. The end of $d/log.$name:"; tail -n 20 "log.$name"; exit 1; }
+}
+step decomposePar decomposePar
+echo "Solver starting on $n cores. Follow it from another terminal with: tail -f $(pwd)/log.pimpleFoam"
+step pimpleFoam mpirun -np "$n" pimpleFoam -parallel
+touch airfoil.foam
+echo "Finished. Open $d/airfoil.foam in ParaView and set Case Type to Decomposed Case."

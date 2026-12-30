@@ -1,0 +1,10 @@
+FoamFile { version 2.0; format ascii; class dictionary; object fvSolution; }
+solvers
+{
+    p   { solver GAMG; smoother DICGaussSeidel; tolerance 1e-9; relTol 0.05; }
+    Phi { $p; tolerance 1e-8; relTol 0.01; }
+    "(U|k|omega)" { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0.05; }
+}
+potentialFlow { nNonOrthogonalCorrectors 5; }
+SIMPLE { consistent yes; nNonOrthogonalCorrectors 0; }
+relaxationFactors { equations { U 0.9; k 0.7; omega 0.7; } }
