@@ -2,7 +2,7 @@
 
 ![Vortices breaking away from the stalled airfoil at 25 degrees](images/stall.png)
 
-Air flows over a NACA 0012 wing section at a Reynolds number of 6 million. We tilt it step by step from 0 to 20 degrees, until it stalls and loses lift. This is the case from the video.
+Air flows over a NACA 0012 wing section at a Reynolds number of 6 million. We tilt it step by step from 0 to 20 degrees, until it stalls and loses lift. This is the case from [the video](https://youtu.be/8OzpanRGaxs).
 
 ## What you need
 
