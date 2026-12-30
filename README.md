@@ -1,6 +1,6 @@
 # CFD simulation tutorials
 
-Case files for the OpenFOAM videos on the YouTube channel **HKM Vision3Sixty**. Each folder is a complete case that you can run yourself, with a guide and our results to compare with. The folder numbers follow the order of the videos in the playlist.
+Case files for the OpenFOAM videos on the YouTube channel **HKM Vision360**. Each folder is a complete case that you can run yourself, with a guide and our results to compare with. The folder numbers follow the order of the videos in the playlist.
 
 | Tutorial | What you'll simulate | Video |
 |---|---|---|
