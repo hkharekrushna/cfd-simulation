@@ -1,0 +1,64 @@
+#!/bin/sh
+# Runs the whole tutorial: mesh, starting fields, solver, results.
+#   ./Allrun            the mesh from the video, 2.5 million cells, on 10 cores
+#   ./Allrun 8          the same on 8 cores
+#   ./Allrun quick      a coarse mesh, 321,000 cells, on 4 cores, in the folder quick-run
+#   ./Allrun quick 6    the same on 6 cores
+cd "$(dirname "$0")" || exit 1
+
+quick=no
+if [ "$1" = quick ]; then quick=yes; shift; fi
+if [ $quick = yes ]; then cores=${1:-4}; else cores=${1:-10}; fi
+case $cores in
+    ''|*[!0-9]*|0|1) echo "Give the number of cores, 2 or more, such as: ./Allrun 8"; exit 1 ;;
+esac
+
+if ! command -v pimpleFoam >/dev/null 2>&1; then
+    echo "OpenFOAM is not active in this terminal. Start it first (see README.md)."; exit 1
+fi
+
+# The quick run works in its own copy, so that the original files stay as they are
+if [ $quick = yes ]; then
+    if [ -d quick-run ]; then echo "quick-run already exists. Use ./Allclean first (it deletes your runs)."; exit 1; fi
+    mkdir quick-run && cp -R 0.orig constant system scripts reference quick-run/ && cd quick-run || exit 1
+    rm -rf constant/polyMesh
+    sed -i.bak 's/^nx 90;  ny 50;  nz 50;/nx 45;  ny 25;  nz 25;/' system/blockMeshDict
+    sed -i.bak -e 's/^deltaT .*/deltaT          0.03;/' -e 's/writeInterval   40;/writeInterval   20;/' system/controlDict
+elif [ -d 0 ] || [ -d processor0 ]; then
+    echo "This folder already has a run in it. Use ./Allclean first (it deletes your runs)."; exit 1
+fi
+
+# Run one step, keep its output in log.<name>, and stop if it fails
+step() {
+    name=$1; shift
+    echo "$name  (output in log.$name)"
+    "$@" > "log.$name" 2>&1 || { echo "$name failed. The end of log.$name:"; tail -n 20 "log.$name"; exit 1; }
+}
+
+# 1. The mesh, on 4 cores
+step blockMesh blockMesh
+step decomposePar.mesh decomposePar
+echo "If log.snappyHexMesh stays empty for a minute, press Ctrl+C and see 'If something goes wrong' in README.md."
+step snappyHexMesh mpirun -np 4 snappyHexMesh -parallel -overwrite
+step reconstructParMesh reconstructParMesh -constant
+step checkMesh checkMesh
+grep -E "^ *cells:|Mesh OK|Failed" log.checkMesh
+
+# 2. The starting fields, with a small upward push
+cp -R 0.orig 0
+step setFields setFields
+
+# 3. The solver. A copy of decomposeParDict holds the new split.
+sed -e "s/^numberOfSubdomains.*/numberOfSubdomains $cores;/" -e "s/^method.*/method scotch;/" \
+    system/decomposeParDict > system/decomposeParDict.solver
+step decomposePar decomposePar -force -decomposeParDict system/decomposeParDict.solver
+echo "Solver starting on $cores cores. Follow it from another terminal with: tail -f $(pwd)/log.pimpleFoam"
+step pimpleFoam mpirun -np "$cores" pimpleFoam -parallel
+
+touch sphere.foam        # the empty file that ParaView opens
+if command -v python3 >/dev/null 2>&1; then
+    echo; echo "Your run:";             python3 scripts/forces.py 90
+    echo; echo "The run in the video:"; python3 scripts/forces.py 90 reference
+else
+    echo "Finished. Install Python 3, then compare with the video: python3 scripts/forces.py 90"
+fi

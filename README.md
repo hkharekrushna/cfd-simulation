@@ -5,6 +5,7 @@ Case files for the OpenFOAM videos on the YouTube channel **HKM Vision3Sixty**. 
 | Tutorial | What you'll simulate | Video |
 |---|---|---|
 | [001-cylinder](001-cylinder) | The swinging wake behind a cylinder at Reynolds number 100 | [Watch](https://youtu.be/c8A_68LOLtA) |
+| [002-sphere](002-sphere) | 3D hairpin vortices behind a sphere at Reynolds number 300 | [Watch](https://youtu.be/T-PGTGWAYos) |
 
 **To download everything**, click the green **Code** button at the top of this page, then **Download ZIP**.
 

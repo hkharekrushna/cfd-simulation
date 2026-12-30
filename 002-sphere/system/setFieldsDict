@@ -1,0 +1,12 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object setFieldsDict;
+}
+
+// A small upward push behind the sphere, so that shedding starts sooner
+// and the hairpins line up with the vertical (y) direction
+defaultFieldValues ( volVectorFieldValue U (1 0 0) );
+regions ( boxToCell { box (0.6 -0.5 -0.5) (2.5 0.5 0.5); fieldValues ( volVectorFieldValue U (1 0.2 0) ); } );

@@ -1,0 +1,14 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object decomposeParDict;
+}
+
+// How the case is split between cores. The mesh is built on 4 cores with this split.
+// For the solver, set numberOfSubdomains to your number of cores, and method to
+// scotch, which balances the work better. Allrun does this for you.
+numberOfSubdomains 4;
+method hierarchical;
+coeffs { n (4 1 1); }

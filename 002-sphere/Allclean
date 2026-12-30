@@ -1,0 +1,5 @@
+#!/bin/sh
+# Deletes everything your runs made and leaves the original case files.
+cd "$(dirname "$0")" || exit 1
+rm -rf 0 [1-9]* processor[0-9]* constant/polyMesh constant/cellDecomposition postProcessing pictures quick-run
+rm -f log.* sphere.foam system/decomposeParDict.solver

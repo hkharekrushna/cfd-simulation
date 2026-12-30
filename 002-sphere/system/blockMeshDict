@@ -1,0 +1,33 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object blockMeshDict;
+}
+
+// The box of fluid around the sphere. Sphere: diameter 1, centred at the origin.
+scale 1;
+
+xMin -12;  xMax 24;
+yMin -10;  yMax 10;
+zMin -10;  zMax 10;
+
+// Number of cells: 90 50 50 makes 0.4-wide cubes (fine mesh)
+//                  45 25 25 makes 0.8-wide cubes (quick test mesh)
+nx 90;  ny 50;  nz 50;
+
+vertices
+(
+    ($xMin $yMin $zMin) ($xMax $yMin $zMin) ($xMax $yMax $zMin) ($xMin $yMax $zMin)
+    ($xMin $yMin $zMax) ($xMax $yMin $zMax) ($xMax $yMax $zMax) ($xMin $yMax $zMax)
+);
+
+blocks ( hex (0 1 2 3 4 5 6 7) ($nx $ny $nz) simpleGrading (1 1 1) );
+
+boundary
+(
+    inlet  { type patch; faces ((0 4 7 3)); }
+    outlet { type patch; faces ((1 2 6 5)); }
+    sides  { type patch; faces ((0 1 5 4) (3 7 6 2) (0 3 2 1) (4 5 6 7)); }
+);

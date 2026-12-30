@@ -1,0 +1,12 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object transportProperties;
+}
+
+transportModel Newtonian;
+
+// Re = U*D/nu = 1*1/nu = 300
+nu 0.00333333333;
