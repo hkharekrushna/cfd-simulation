@@ -7,6 +7,7 @@ Case files for the OpenFOAM videos on the YouTube channel **HKM Vision360**. Eac
 | [001-cylinder](001-cylinder) | The swinging wake behind a cylinder at Reynolds number 100 | [Watch](https://youtu.be/c8A_68LOLtA) |
 | [002-sphere](002-sphere) | 3D hairpin vortices behind a sphere at Reynolds number 300 | [Watch](https://youtu.be/T-PGTGWAYos) |
 | [003-airfoil](003-airfoil) | Lift and stall of a NACA 0012 airfoil at Reynolds number 6 million | [Watch](https://youtu.be/8OzpanRGaxs) |
+| [004-heated-cylinder](004-heated-cylinder) | Heat transfer from a hot cylinder in cool air at Reynolds number 100 | Coming soon |
 
 **To download everything**, click the green **Code** button at the top of this page, then **Download ZIP**.
 

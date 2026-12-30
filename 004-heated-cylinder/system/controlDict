@@ -1,0 +1,77 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+
+application     buoyantBoussinesqPimpleFoam;
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         120;
+deltaT          0.001;
+adjustTimeStep  yes;
+maxCo           0.8;
+maxDeltaT       0.01;
+writeControl    adjustable;
+writeInterval   20;
+writeFormat     binary;
+writePrecision  8;
+timePrecision   8;
+runTimeModifiable true;
+
+functions
+{
+    animation
+    {
+        timeStart       60;
+        type            writeObjects;
+        libs            (utilityFunctionObjects);
+        objects         (T);
+        writeOption     anyWrite;
+        writeControl    adjustable;
+        writeInterval   0.1;
+    }
+    gradT
+    {
+        type            grad;
+        libs            (fieldFunctionObjects);
+        field           T;
+        result          gradT;
+        executeControl  timeStep;
+        executeInterval 10;
+        writeControl    none;
+    }
+    wallHeat_cylinder
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            cylinder;
+        operation       areaNormalAverage;   // heat flow through the wall
+        fields          (gradT);
+        writeFields     no;
+        log             no;
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+    forceCoeffs
+    {
+        type            forceCoeffs;
+        libs            (forces);
+        writeControl    timeStep;
+        writeInterval   5;
+        patches         (cylinder);
+        rho             rhoInf;
+        rhoInf          1;
+        liftDir         (0 1 0);
+        dragDir         (1 0 0);
+        CofR            (0 0 0);
+        pitchAxis       (0 0 1);
+        magUInf         1;
+        lRef            1;
+        Aref            1;
+    }
+}

@@ -1,0 +1,43 @@
+#!/bin/sh
+# Runs the whole tutorial: mesh, starting fields, solver, results.
+#   ./Allrun                  the mesh from the video on 4 cores
+#   CORES=12 ./Allrun         the command in the video: the same on 12 cores
+#   ./Allrun quick            a coarser mesh, for a fast try (works with CORES too)
+cd "$(dirname "$0")" || exit 1
+
+n=${CORES:-4}
+case $n in ''|*[!0-9]*|0|1) echo "Give 2 or more cores, such as: CORES=4 ./Allrun"; exit 1 ;; esac
+case ${1:-} in ''|quick) ;; *) echo "The only option is quick: ./Allrun quick"; exit 1 ;; esac
+command -v buoyantBoussinesqPimpleFoam >/dev/null 2>&1 || { echo "OpenFOAM is not active in this terminal. Start it first (see README.md)."; exit 1; }
+if [ -d 0 ] || [ -d processor0 ]; then
+    echo "This folder already has a run in it. Use ./Allclean first (it deletes that run)."; exit 1
+fi
+
+# Run one step, keep its output in log.<name>, and stop if it fails
+step() {
+    name=$1; shift
+    echo "$name  (output in log.$name)"
+    "$@" > "log.$name" 2>&1 || { echo "$name failed. The end of log.$name:"; tail -n 20 "log.$name"; exit 1; }
+}
+
+# The mesh file for this run. The quick mesh has half as many cells in each direction.
+cp system/blockMeshDict system/blockMeshDict.run
+if [ "$1" = quick ]; then
+    sed -e 's/^nIn .*/nIn 45;/' -e 's/^nMid .*/nMid 60;/' -e 's/^nWake .*/nWake 150;/' -e 's/^nRad .*/nRad 60;/' system/blockMeshDict > system/blockMeshDict.run
+fi
+step blockMesh blockMesh -dict system/blockMeshDict.run
+checkMesh > log.checkMesh 2>&1
+
+cp -R 0.orig 0
+step setFields setFields                    # the small sideways push behind the cylinder
+
+sed "s/^numberOfSubdomains.*/numberOfSubdomains $n;/" system/decomposeParDict > system/decomposeParDict.run
+step decomposePar decomposePar -decomposeParDict system/decomposeParDict.run
+step buoyantBoussinesqPimpleFoam mpirun -np "$n" buoyantBoussinesqPimpleFoam -parallel -decomposeParDict system/decomposeParDict.run
+
+touch heated-cylinder.foam                  # the empty file that ParaView opens
+if command -v python3 >/dev/null 2>&1; then
+    echo; python3 scripts/results.py
+else
+    echo "Finished. Install Python 3, then print the results: python3 scripts/results.py"
+fi

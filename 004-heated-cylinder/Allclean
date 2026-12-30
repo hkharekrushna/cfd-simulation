@@ -1,0 +1,4 @@
+#!/bin/sh
+# Deletes the run in this folder and leaves the original case files.
+cd "$(dirname "$0")" || exit 1
+rm -rf 0 processor* postProcessing constant/polyMesh log.* heated-cylinder.foam system/blockMeshDict.run system/decomposeParDict.run
