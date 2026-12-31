@@ -1,0 +1,4 @@
+#!/bin/sh
+# Deletes all your runs and leaves the original case files.
+cd "$(dirname "$0")" || exit 1
+rm -rf runs

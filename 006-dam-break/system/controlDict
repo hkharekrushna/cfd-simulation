@@ -1,0 +1,37 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+
+application     interFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         2;
+deltaT          1e-5;
+adjustTimeStep  yes;
+maxCo           0.9;        // flow: cells crossed in one time step
+maxAlphaCo      0.5;        // the same limit at the water surface
+maxDeltaT       0.001;
+writeControl    adjustable;
+writeInterval   0.1;        // everything: velocity, pressure, water
+writeFormat     binary;
+writePrecision  8;
+timePrecision   8;
+runTimeModifiable true;
+
+functions
+{
+    animation
+    {
+        type            writeObjects;
+        libs            (utilityFunctionObjects);
+        objects         (alpha.water);
+        writeOption     anyWrite;
+        writeControl    adjustable;
+        writeInterval   0.004;   // only the water, for a smooth animation
+    }
+}

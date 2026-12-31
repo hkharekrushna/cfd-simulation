@@ -9,6 +9,7 @@ Case files for the OpenFOAM videos on the YouTube channel **HKM Vision360**. Eac
 | [003-airfoil](003-airfoil) | Lift and stall of a NACA 0012 airfoil at Reynolds number 6 million | [Watch](https://youtu.be/8OzpanRGaxs) |
 | [004-heated-cylinder](004-heated-cylinder) | Heat transfer from a hot cylinder in cool air at Reynolds number 100 | [Watch](https://youtu.be/NvCP6AV4PB0) |
 | [005-hot-plumes](005-hot-plumes) | Hot and cold plumes between two plates at Rayleigh number 100 million | [Watch](https://youtu.be/e2l4yp7mPgE) |
+| [006-dam-break](006-dam-break) | Water that collapses, hits a block and splashes across a tank | [Watch](https://youtu.be/1-uCW4DbSGE) |
 
 **To download everything**, click the green **Code** button at the top of this page, then **Download ZIP**.
 

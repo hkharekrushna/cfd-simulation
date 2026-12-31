@@ -1,0 +1,39 @@
+#!/bin/sh
+# Runs the whole case: mesh, water column, solver, results.
+#   ./Allrun                 the run from the video (764,784 cells, 2 seconds) on 4 cores
+#   CORES=10 ./Allrun        the command in the video: the same on 10 cores
+#   ./Allrun quick           cells three times bigger, for a much faster try
+#   ./Allrun check           no block on the floor, to compare with the 1952 experiment
+# END is the last time in seconds. Example: END=0.5 ./Allrun quick
+cd "$(dirname "$0")" || exit 1
+
+n=${CORES:-4}; k=${1:-full}
+case $n in ''|*[!0-9]*|0|1) echo "Give 2 or more cores, such as: CORES=4 ./Allrun"; exit 1 ;; esac
+case $k in full|quick) END=${END:-2} ;; check) END=${END:-0.32} ;; *) echo "Use ./Allrun, ./Allrun quick or ./Allrun check"; exit 1 ;; esac
+command -v interFoam >/dev/null 2>&1 || { echo "OpenFOAM is not active in this terminal. Start it first (see README.md)."; exit 1; }
+
+d=runs/$k
+[ -e "$d" ] && { echo "$d already exists. Rename or delete that folder first."; exit 1; }
+mkdir -p "$d" && cp -R system constant "$d/" && cp -R 0.orig "$d/0" && cd "$d" || exit 1
+
+# Run one step, keep its output in log.<name>, and stop if it fails
+step() {
+    name=$1; shift
+    echo "$name  (output in $d/log.$name)"
+    "$@" > "log.$name" 2>&1 || { echo "$name failed. The end of $d/log.$name:"; tail -n 20 "log.$name"; exit 1; }
+}
+
+[ "$k" = check ] && cp system/blockMeshDict.check system/blockMeshDict
+[ "$k" = quick ] && sed -i.bak -e "s/(438 72 1)/(146 24 1)/" -e "s/(402 72 1)/(134 24 1)/" -e "s/(438 804 1)/(146 268 1)/" -e "s/(36 804 1)/(12 268 1)/" -e "s/(402 804 1)/(134 268 1)/" system/blockMeshDict
+sed -i.bak "s/^endTime .*/endTime         $END;/" system/controlDict
+sed -i.bak "s/^numberOfSubdomains.*/numberOfSubdomains $n;/" system/decomposeParDict
+rm -f system/*.bak
+
+step blockMesh blockMesh
+step checkMesh checkMesh
+step setFields setFields                    # put the water column in place
+step cellCentres postProcess -func writeCellCentres -time 0     # only for scripts/summary.py
+step decomposePar decomposePar
+step solver mpirun -np "$n" interFoam -parallel
+touch water.foam                            # the empty file that ParaView opens
+echo; command -v python3 >/dev/null 2>&1 && python3 ../../scripts/summary.py . || true
