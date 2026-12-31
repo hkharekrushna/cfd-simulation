@@ -2,7 +2,7 @@
 
 ![Hot plumes rising and cold plumes sinking between two plates](images/plumes.png)
 
-A layer of fluid sits between a hot plate at the bottom and a cold plate at the top. Hot plumes rise, cold plumes sink, and together they carry about 25 times more heat than still fluid would. The Rayleigh number is 100 million and the Prandtl number is 1. This is the case from the video. The flow is also known as Rayleigh-Bénard convection.
+A layer of fluid sits between a hot plate at the bottom and a cold plate at the top. Hot plumes rise, cold plumes sink, and together they carry about 25 times more heat than still fluid would. The Rayleigh number is 100 million and the Prandtl number is 1. This is the case from [the video](https://youtu.be/e2l4yp7mPgE). The flow is also known as Rayleigh-Bénard convection.
 
 ## What you need
 
