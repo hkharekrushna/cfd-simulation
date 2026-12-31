@@ -1,0 +1,60 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+
+application     buoyantBoussinesqPimpleFoam;
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         100;
+deltaT          0.001;
+adjustTimeStep  yes;
+maxCo           0.8;
+maxDeltaT       0.01;
+writeControl    adjustable;
+writeInterval   10;
+writeFormat     binary;
+writePrecision  8;
+timePrecision   8;
+runTimeModifiable true;
+
+functions
+{
+    animation
+    {
+        type            writeObjects;
+        libs            (utilityFunctionObjects);
+        objects         (T);
+        writeOption     anyWrite;
+        writeControl    adjustable;
+        writeInterval   0.1;
+    }
+    gradT
+    {
+        type            grad;
+        libs            (fieldFunctionObjects);
+        field           T;
+        result          gradT;
+        executeControl  timeStep;
+        executeInterval 10;
+        writeControl    none;
+    }
+    hotPlate
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            bottom;
+        operation       areaAverage;
+        fields          (gradT);
+        writeFields     no;
+        log             no;
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+    coldPlate { $hotPlate; name top; }
+}

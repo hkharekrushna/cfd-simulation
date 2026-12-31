@@ -1,0 +1,16 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object transportProperties;
+}
+
+// Free-fall units: height, temperature difference and g*beta are all 1.
+// Rayleigh number = Pr/nu^2 = 1e8
+transportModel Newtonian;
+nu      1e-4;
+beta    1;
+TRef    0.5;
+Pr      1;
+Prt     1;

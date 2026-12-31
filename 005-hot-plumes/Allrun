@@ -1,0 +1,36 @@
+#!/bin/sh
+# Runs the whole case: mesh, small random start, solver, results.
+#   ./Allrun                 the run from the video (524,288 cells) on 4 cores
+#   CORES=12 ./Allrun        the command in the video: the same on 12 cores
+#   ./Allrun quick           a mesh with a quarter of the cells, for a faster try
+# END is the last time, 100 in the video. Example: END=20 ./Allrun quick
+cd "$(dirname "$0")" || exit 1
+
+n=${CORES:-4}; END=${END:-100}
+case $n in ''|*[!0-9]*|0|1) echo "Give 2 or more cores, such as: CORES=4 ./Allrun"; exit 1 ;; esac
+case ${1:-} in ''|quick) ;; *) echo "The only option is quick: ./Allrun quick"; exit 1 ;; esac
+command -v buoyantBoussinesqPimpleFoam >/dev/null 2>&1 || { echo "OpenFOAM is not active in this terminal. Start it first (see README.md)."; exit 1; }
+
+d=runs/${1:-full}
+[ -e "$d" ] && { echo "$d already exists. Rename or delete that folder first."; exit 1; }
+mkdir -p "$d" && cp -R system constant "$d/" && cp -R 0.orig "$d/0" && cd "$d" || exit 1
+
+# Run one step, keep its output in log.<name>, and stop if it fails
+step() {
+    name=$1; shift
+    echo "$name  (output in $d/log.$name)"
+    "$@" > "log.$name" 2>&1 || { echo "$name failed. The end of $d/log.$name:"; tail -n 20 "log.$name"; exit 1; }
+}
+
+[ "$1" = quick ] && sed -i.bak "s/(1024 512 1)/(512 256 1)/" system/blockMeshDict
+sed -i.bak "s/^endTime .*/endTime         $END;/" system/controlDict
+sed -i.bak "s/^numberOfSubdomains.*/numberOfSubdomains $n;/" system/decomposeParDict
+rm -f system/*.bak
+
+step blockMesh blockMesh
+step checkMesh checkMesh
+step setExprFields setExprFields            # the tiny random disturbance that starts the plumes
+step decomposePar decomposePar
+step solver mpirun -np "$n" buoyantBoussinesqPimpleFoam -parallel
+touch plumes.foam                           # the empty file that ParaView opens
+echo; command -v python3 >/dev/null 2>&1 && python3 ../../scripts/summary.py . || true
