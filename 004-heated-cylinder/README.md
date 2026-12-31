@@ -2,7 +2,7 @@
 
 ![Heat rolls up into swirls behind the hot cylinder](images/temperature.png)
 
-Cool air flows past a hot cylinder at a Reynolds number of 100. The heat leaves in swirls, one from the top, then one from the bottom. We measure how well the air cools the cylinder (the Nusselt number) and how often the swirls leave (the Strouhal number). This is the case from the video.
+Cool air flows past a hot cylinder at a Reynolds number of 100. The heat leaves in swirls, one from the top, then one from the bottom. We measure how well the air cools the cylinder (the Nusselt number) and how often the swirls leave (the Strouhal number). This is the case from [the video](https://youtu.be/NvCP6AV4PB0).
 
 ## What you need
 
