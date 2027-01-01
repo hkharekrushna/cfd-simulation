@@ -1,0 +1,26 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object thermophysicalProperties;
+}
+
+// A scaled gas with no viscosity: the speed of sound is 1 at T = 1, and gamma = 1.4.
+// So an inlet speed of 3 is Mach 3.
+thermoType
+{
+    type            hePsiThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+mixture
+{
+    specie         { molWeight 11640.3; }
+    thermodynamics { Cp 2.5; Hf 0; }
+    transport      { mu 0; Pr 1; }
+}

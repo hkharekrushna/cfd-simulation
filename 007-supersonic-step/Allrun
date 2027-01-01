@@ -1,0 +1,38 @@
+#!/bin/sh
+# Runs the whole case: mesh, solver, check.
+#   ./Allrun                 the run from the video (1,032,192 cells, up to time 4) on 4 cores
+#   CORES=8 ./Allrun         the command in the video: the same on 8 cores
+#   ./Allrun quick           cells four times wider, for a much faster try
+#   MACH=2 ./Allrun quick    another speed; the results go into runs/quick-mach2
+# END is the last time. Example: END=1 ./Allrun quick
+cd "$(dirname "$0")" || exit 1
+
+n=${CORES:-4}; k=${1:-full}; END=${END:-4}
+case $n in ''|*[!0-9]*|0|1) echo "Give 2 or more cores, such as: CORES=4 ./Allrun"; exit 1 ;; esac
+case $k in full|quick) ;; *) echo "Use ./Allrun or ./Allrun quick"; exit 1 ;; esac
+command -v rhoCentralFoam >/dev/null 2>&1 || { echo "OpenFOAM is not active in this terminal. Start it first (see README.md)."; exit 1; }
+
+d=runs/$k${MACH:+-mach$MACH}
+[ -e "$d" ] && { echo "$d already exists. Rename or delete that folder first."; exit 1; }
+mkdir -p "$d" && cp -R system constant "$d/" && cp -R 0.orig "$d/0" && cd "$d" || exit 1
+
+# Run one step, keep its output in log.<name>, and stop if it fails
+step() {
+    name=$1; shift
+    echo "$name  (output in $d/log.$name)"
+    "$@" > "log.$name" 2>&1 || { echo "$name failed. The end of $d/log.$name:"; tail -n 20 "log.$name"; exit 1; }
+}
+
+[ "$k" = quick ] && sed -i.bak -e "s/(384 128 1)/(96 32 1)/" -e "s/(384 512 1)/(96 128 1)/" -e "s/(1536 512 1)/(384 128 1)/" system/blockMeshDict
+[ -n "$MACH" ] && sed -i.bak "s/^speed .*/speed $MACH;/" 0/U
+sed -i.bak "s/^endTime .*/endTime         $END;/" system/controlDict
+sed -i.bak "s/^numberOfSubdomains.*/numberOfSubdomains $n;/" system/decomposeParDict
+rm -f system/*.bak 0/*.bak
+
+step blockMesh blockMesh
+step checkMesh checkMesh
+step cellCentres postProcess -func writeCellCentres -time 0     # only for scripts/summary.py
+step decomposePar decomposePar
+step solver mpirun -np "$n" rhoCentralFoam -parallel
+touch step.foam                             # the empty file that ParaView opens
+echo; command -v python3 >/dev/null 2>&1 && python3 ../../scripts/summary.py . || true

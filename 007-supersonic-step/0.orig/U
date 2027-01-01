@@ -1,0 +1,21 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class volVectorField;
+    object U;
+}
+
+speed 3;                             // the speed of sound is 1, so 3 means Mach 3
+
+dimensions [0 1 -1 0 0 0 0];
+internalField uniform ($speed 0 0);
+boundaryField
+{
+    inlet    { type fixedValue; value uniform ($speed 0 0); }
+    outlet   { type zeroGradient; }
+    bottom   { type symmetryPlane; }
+    top      { type symmetryPlane; }
+    obstacle { type slip; }
+    frontAndBack { type empty; }
+}
