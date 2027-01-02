@@ -2,7 +2,7 @@
 
 ![Two pictures of the same box after 72 minutes: liquid and solid on the left, temperature on the right](images/melting.png)
 
-A closed box is full of a solid, wax-like material. The left wall jumps to 70 °C, and the material melts for three hours. The liquid rises along the hot wall, so the top melts much faster than the bottom. This is the case from the video. It uses the solver `buoyantBoussinesqPimpleFoam` with the source `solidificationMeltingSource`.
+A closed box is full of a solid, wax-like material. The left wall jumps to 70 °C, and the material melts for three hours. The liquid rises along the hot wall, so the top melts much faster than the bottom. This is the case from [the video](https://youtu.be/iNDAxmIg9m4). It uses the solver `buoyantBoussinesqPimpleFoam` with the source `solidificationMeltingSource`.
 
 A material that we melt and freeze on purpose to store heat is called a **phase change material (PCM)**. Ours is lauric acid, a fatty acid found in coconut oil that many heat storage studies use.
 

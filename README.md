@@ -11,7 +11,7 @@ Case files for the OpenFOAM videos on the YouTube channel **HKM Vision360**. Eac
 | [005-hot-plumes](005-hot-plumes) | Hot and cold plumes between two plates at Rayleigh number 100 million | [Watch](https://youtu.be/e2l4yp7mPgE) |
 | [006-dam-break](006-dam-break) | Water that collapses, hits a block and splashes across a tank | [Watch](https://youtu.be/1-uCW4DbSGE) |
 | [007-supersonic-step](007-supersonic-step) | Shock waves when Mach 3 air meets a step in a wind tunnel | [Watch](https://youtu.be/637GUdLhbhw) |
-| [008-pcm-melting](008-pcm-melting) | A wax-like heat storage material (PCM) that melts from one hot wall | Coming soon |
+| [008-pcm-melting](008-pcm-melting) | A wax-like heat storage material (PCM) that melts from one hot wall | [Watch](https://youtu.be/iNDAxmIg9m4) |
 
 **To download everything**, click the green **Code** button at the top of this page, then **Download ZIP**.
 
