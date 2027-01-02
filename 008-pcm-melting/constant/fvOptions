@@ -1,0 +1,24 @@
+FoamFile
+{
+    version 2.0;
+    format  ascii;
+    class   dictionary;
+    object  fvOptions;
+}
+
+melting
+{
+    type            solidificationMeltingSource;
+    active          yes;
+    selectionMode   all;
+    Tmelt           319;        // K (45.85 C), middle of 43.5 to 48.2 C
+    L               187210;     // J/kg, latent heat
+    thermoMode      lookup;
+    Cp              CpRef;
+    CpRef           2390;       // J/kg/K
+    relax           0.9;
+    Cu              1e5;        // how strongly the solid is held still
+    q               1e-3;
+    rhoRef          885;        // kg/m3
+    beta            0;          // the solver already adds buoyancy
+}

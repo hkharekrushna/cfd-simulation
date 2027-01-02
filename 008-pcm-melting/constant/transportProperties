@@ -1,0 +1,15 @@
+FoamFile
+{
+    version 2.0;
+    format  ascii;
+    class   dictionary;
+    object  transportProperties;
+}
+
+// Lauric acid, liquid values
+transportModel  Newtonian;
+nu              6.7e-06;    // kinematic viscosity, m2/s
+beta            8e-04;      // thermal expansion, 1/K
+TRef            319;        // K, the melting temperature
+Pr              101.2;      // nu/alpha, alpha = k/(rho*Cp) = 0.14/(885*2390)
+Prt             0.85;
